@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Library Management System</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;min-height:100vh;color:#1a202c}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:7px 10px;border:1px solid #cbd5e0;border-radius:6px;width:100%;background:#fff;color:#1a202c}
+  input:focus,select:focus,textarea:focus{outline:2px solid #3182ce;border-color:#3182ce}
+  input[type=radio],input[type=checkbox]{width:auto;margin-right:6px}
+  input[type=password]{font-family:inherit}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:500}
+  .btn-primary{background:#2b6cb0;color:#fff}
+  .btn-primary:hover{background:#2c5282}
+  .btn-success{background:#276749;color:#fff}
+  .btn-success:hover{background:#22543d}
+  .btn-danger{background:#c53030;color:#fff}
+  .btn-danger:hover{background:#9b2c2c}
+  .btn-secondary{background:#4a5568;color:#fff}
+  .btn-secondary:hover{background:#2d3748}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,0.1);margin-bottom:16px}
+  .form-group{margin-bottom:14px}
+  .form-group label{display:block;font-size:13px;font-weight:500;color:#4a5568;margin-bottom:4px}
+  .error-msg{color:#c53030;font-size:12px;background:#fff5f5;border:1px solid #fed7d7;border-radius:6px;padding:8px 12px;margin-top:8px}
+  .success-msg{color:#276749;font-size:12px;background:#f0fff4;border:1px solid #c6f6d5;border-radius:6px;padding:8px 12px;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#ebf4ff;color:#2b6cb0;font-weight:600;padding:9px 10px;text-align:left;border-bottom:2px solid #bee3f8}
+  td{padding:8px 10px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+  tr:hover td{background:#f7fafc}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+  .badge-available{background:#c6f6d5;color:#276749}
+  .badge-issued{background:#fed7d7;color:#c53030}
+  .badge-movie{background:#e9d8fd;color:#553c9a}
+  .badge-book{background:#bee3f8;color:#2b6cb0}
+  .sidebar{width:200px;background:#1a365d;min-height:100vh;position:fixed;top:0;left:0;z-index:100;padding:0}
+  .sidebar-logo{padding:20px 16px;border-bottom:1px solid #2c5282;color:#fff;font-size:15px;font-weight:700;letter-spacing:0.3px}
+  .sidebar-section{padding:10px 0}
+  .sidebar-label{font-size:10px;font-weight:700;color:#90cdf4;padding:6px 16px 2px;letter-spacing:1px;text-transform:uppercase}
+  .sidebar-item{display:block;padding:8px 16px;color:#bee3f8;font-size:13px;cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:3px solid transparent}
+  .sidebar-item:hover{background:#2c5282;color:#fff}
+  .sidebar-item.active{background:#2a4a7f;color:#fff;border-left-color:#63b3ed}
+  .main-content{margin-left:200px;padding:24px}
+  .page-header{margin-bottom:20px}
+  .page-header h1{font-size:20px;font-weight:700;color:#1a365d}
+  .page-header p{font-size:13px;color:#718096;margin-top:2px}
+  .login-container{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a365d 0%,#2b6cb0 100%)}
+  .login-box{background:#fff;border-radius:14px;padding:36px;width:360px;box-shadow:0 8px 32px rgba(0,0,0,0.18)}
+  .login-title{font-size:22px;font-weight:800;color:#1a365d;text-align:center;margin-bottom:4px}
+  .login-sub{font-size:13px;color:#718096;text-align:center;margin-bottom:24px}
+  .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;margin-left:200px;position:sticky;top:0;z-index:50}
+  .topbar-title{font-size:14px;font-weight:600;color:#2d3748}
+  .topbar-user{font-size:12px;color:#718096;display:flex;align-items:center;gap:10px}
+  .radio-group{display:flex;gap:16px;align-items:center;margin-top:4px}
+  .radio-group label{font-weight:400;color:#2d3748;display:flex;align-items:center;font-size:13px}
+  .page-hidden{display:none}
+  .tabs{display:flex;gap:4px;margin-bottom:16px}
+  .tab{padding:7px 14px;border-radius:6px;font-size:13px;cursor:pointer;background:#e2e8f0;color:#4a5568;border:none;font-weight:500}
+  .tab.active{background:#2b6cb0;color:#fff}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .text-muted{color:#718096;font-size:12px}
+  .fine-highlight{background:#fffbeb;border:1px solid #f6e05e;border-radius:6px;padding:12px;margin-bottom:12px}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat-card{background:#fff;border-radius:8px;padding:14px 16px;border-left:4px solid #2b6cb0;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+  .stat-card.green{border-left-color:#276749}
+  .stat-card.red{border-left-color:#c53030}
+  .stat-card.purple{border-left-color:#553c9a}
+  .stat-val{font-size:24px;font-weight:700;color:#1a365d}
+  .stat-label{font-size:11px;color:#718096;margin-top:2px}
+  select[disabled],input[disabled]{background:#f7fafc;color:#718096;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const FINE_PER_DAY = 5;
+const MAX_ISSUE_DAYS = 15;
+
+const today = () => {
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  return d;
+};
+const fmt = d => {
+  if(!d) return '';
+  const dt = d instanceof Date ? d : new Date(d);
+  return dt.toISOString().split('T')[0];
+};
+const addDays = (d,n) => {
+  const r = new Date(d);
+  r.setDate(r.getDate()+n);
+  return r;
+};
+const diffDays = (a,b) => Math.floor((new Date(a)-new Date(b))/(86400000));
+
+const BOOKS = [
+  {id:'B001',title:'The Alchemist',author:'Paulo Coelho',type:'book',serial:'SN001',available:true},
+  {id:'B002',title:'Sapiens',author:'Yuval Noah Harari',type:'book',serial:'SN002',available:true},
+  {id:'B003',title:'Atomic Habits',author:'James Clear',type:'book',serial:'SN003',available:false},
+  {id:'B004',title:'To Kill a Mockingbird',author:'Harper Lee',type:'book',serial:'SN004',available:true},
+  {id:'B005',title:'1984',author:'George Orwell',type:'book',serial:'SN005',available:true},
+  {id:'B006',title:'The Great Gatsby',author:'F. Scott Fitzgerald',type:'book',serial:'SN006',available:false},
+  {id:'B007',title:'Dune',author:'Frank Herbert',type:'book',serial:'SN007',available:true},
+  {id:'B008',title:'The Shining',author:'Stephen King',type:'book',serial:'SN008',available:true},
+  {id:'B009',title:'Brave New World',author:'Aldous Huxley',type:'book',serial:'SN009',available:true},
+  {id:'B010',title:'The Hitchhiker\'s Guide',author:'Douglas Adams',type:'book',serial:'SN010',available:false},
+  {id:'B011',title:'Interstellar',author:'Kip Thorne',type:'movie',serial:'SN011',available:true},
+  {id:'B012',title:'The Godfather',author:'Francis Ford Coppola',type:'movie',serial:'SN012',available:true},
+  {id:'B013',title:'Inception',author:'Christopher Nolan',type:'movie',serial:'SN013',available:false},
+  {id:'B014',title:'A Brief History of Time',author:'Stephen Hawking',type:'book',serial:'SN014',available:true},
+  {id:'B015',title:'The Aleph',author:'Jorge Luis Borges',type:'book',serial:'SN015',available:true},
+  {id:'B016',title:'Meditations',author:'Marcus Aurelius',type:'book',serial:'SN016',available:true},
+  {id:'B017',title:'The Power of Now',author:'Eckhart Tolle',type:'book',serial:'SN017',available:false},
+  {id:'B018',title:'Thinking, Fast and Slow',author:'Daniel Kahneman',type:'book',serial:'SN018',available:true},
+  {id:'B019',title:'Pulp Fiction',author:'Quentin Tarantino',type:'movie',serial:'SN019',available:true},
+  {id:'B020',title:'The Dark Knight',author:'Christopher Nolan',type:'movie',serial:'SN020',available:true},
+  {id:'B021',title:'Rich Dad Poor Dad',author:'Robert Kiyosaki',type:'book',serial:'SN021',available:true},
+  {id:'B022',title:'Zero to One',author:'Peter Thiel',type:'book',serial:'SN022',available:false},
+];
+
+const MEMBERS = [
+  {id:'M001',name:'Arjun Sharma',email:'arjun@email.com',phone:'9876543210',membership:'6months',expiry:'2026-09-15',active:true},
+  {id:'M002',name:'Priya Patel',email:'priya@email.com',phone:'9876543211',membership:'1year',expiry:'2027-01-20',active:true},
+  {id:'M003',name:'Rahul Gupta',email:'rahul@email.com',phone:'9876543212',membership:'2years',expiry:'2028-03-10',active:true},
+  {id:'M004',name:'Sneha Joshi',email:'sneha@email.com',phone:'9876543213',membership:'6months',expiry:'2026-07-01',active:true},
+  {id:'M005',name:'Vikram Singh',email:'vikram@email.com',phone:'9876543214',membership:'1year',expiry:'2026-12-31',active:true},
+  {id:'M006',name:'Ananya Reddy',email:'ananya@email.com',phone:'9876543215',membership:'6months',expiry:'2026-05-20',active:true},
+  {id:'M007',name:'Karan Malhotra',email:'karan@email.com',phone:'9876543216',membership:'2years',expiry:'2028-06-15',active:true},
+  {id:'M008',name:'Deepika Nair',email:'deepika@email.com',phone:'9876543217',membership:'1year',expiry:'2026-11-08',active:true},
+  {id:'M009',name:'Suresh Kumar',email:'suresh@email.com',phone:'9876543218',membership:'6months',expiry:'2026-08-22',active:false},
+  {id:'M010',name:'Meera Iyer',email:'meera@email.com',phone:'9876543219',membership:'1year',expiry:'2027-02-14',active:true},
+  {id:'M011',name:'Amit Verma',email:'amit@email.com',phone:'9876543220',membership:'6months',expiry:'2026-10-05',active:true},
+  {id:'M012',name:'Pooja Chauhan',email:'pooja@email.com',phone:'9876543221',membership:'2years',expiry:'2028-09-30',active:true},
+];
+
+const TRANSACTIONS = [
+  {id:'T001',bookId:'B003',bookTitle:'Atomic Habits',author:'James Clear',serial:'SN003',memberId:'M001',memberName:'Arjun Sharma',issueDate:'2026-04-01',returnDate:'2026-04-16',actualReturn:null,status:'issued',remarks:'',fine:0,finePaid:false},
+  {id:'T002',bookId:'B006',bookTitle:'The Great Gatsby',author:'F. Scott Fitzgerald',serial:'SN006',memberId:'M003',memberName:'Rahul Gupta',issueDate:'2026-03-20',returnDate:'2026-04-04',actualReturn:null,status:'issued',remarks:'',fine:0,finePaid:false},
+  {id:'T003',bookId:'B010',bookTitle:"The Hitchhiker's Guide",author:'Douglas Adams',serial:'SN010',memberId:'M005',memberName:'Vikram Singh',issueDate:'2026-04-10',returnDate:'2026-04-25',actualReturn:null,status:'issued',remarks:'',fine:0,finePaid:false},
+  {id:'T004',bookId:'B013',bookTitle:'Inception',author:'Christopher Nolan',serial:'SN013',memberId:'M002',memberName:'Priya Patel',issueDate:'2026-03-15',returnDate:'2026-03-30',actualReturn:null,status:'issued',remarks:'',fine:0,finePaid:false},
+  {id:'T005',bookId:'B017',bookTitle:'The Power of Now',author:'Eckhart Tolle',serial:'SN017',memberId:'M007',memberName:'Karan Malhotra',issueDate:'2026-04-05',returnDate:'2026-04-20',actualReturn:null,status:'issued',remarks:'Handle with care',fine:0,finePaid:false},
+  {id:'T006',bookId:'B022',bookTitle:'Zero to One',author:'Peter Thiel',serial:'SN022',memberId:'M004',memberName:'Sneha Joshi',issueDate:'2026-04-12',returnDate:'2026-04-27',actualReturn:null,status:'issued',remarks:'',fine:0,finePaid:false},
+  {id:'T007',bookId:'B001',bookTitle:'The Alchemist',author:'Paulo Coelho',serial:'SN001',memberId:'M006',memberName:'Ananya Reddy',issueDate:'2026-03-01',returnDate:'2026-03-16',actualReturn:'2026-03-16',status:'returned',remarks:'',fine:0,finePaid:false},
+  {id:'T008',bookId:'B005',bookTitle:'1984',author:'George Orwell',serial:'SN005',memberId:'M008',memberName:'Deepika Nair',issueDate:'2026-02-10',returnDate:'2026-02-25',actualReturn:'2026-02-28',status:'returned',remarks:'Returned late',fine:15,finePaid:true},
+  {id:'T009',bookId:'B007',bookTitle:'Dune',author:'Frank Herbert',serial:'SN007',memberId:'M010',memberName:'Meera Iyer',issueDate:'2026-01-15',returnDate:'2026-01-30',actualReturn:'2026-01-30',status:'returned',remarks:'',fine:0,finePaid:false},
+  {id:'T010',bookId:'B011',bookTitle:'Interstellar',author:'Kip Thorne',serial:'SN011',memberId:'M011',memberName:'Amit Verma',issueDate:'2026-03-05',returnDate:'2026-03-20',actualReturn:'2026-03-25',status:'returned',remarks:'',fine:25,finePaid:true},
+];
+
+const USERS = [
+  {id:'U001',name:'Admin User',username:'admin',password:'admin123',role:'admin',active:true},
+  {id:'U002',name:'Library User',username:'user',password:'user123',role:'user',active:true},
+  {id:'U003',name:'Ravi Krishnan',username:'ravi',password:'ravi123',role:'user',active:true},
+  {id:'U004',name:'Sunita Mehra',username:'sunita',password:'sunita123',role:'user',active:true},
+];
+
+let state = {
+  books: JSON.parse(JSON.stringify(BOOKS)),
+  members: JSON.parse(JSON.stringify(MEMBERS)),
+  transactions: JSON.parse(JSON.stringify(TRANSACTIONS)),
+  users: JSON.parse(JSON.stringify(USERS)),
+  loggedIn: false,
+  currentUser: null,
+  page: 'login',
+  data: {},
+};
+
+const getIssuedBooks = () => state.transactions.filter(t=>t.status==='issued');
+const getOverdueBooks = () => getIssuedBooks().filter(t => new Date(t.returnDate) < today());
+const calcFine = (returnDate) => {
+  const overdue = diffDays(today(), new Date(returnDate));
+  return overdue > 0 ? overdue * FINE_PER_DAY : 0;
+};
+
+function nav(page, data={}) {
+  state.page = page;
+  state.data = data;
+  render();
+}
+
+function logout() {
+  state.loggedIn = false;
+  state.currentUser = null;
+  state.page = 'login';
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if(!state.loggedIn) {
+    app.innerHTML = renderLogin();
+    bindLogin();
+    return;
+  }
+  app.innerHTML = `
+    ${renderSidebar()}
+    <div style="margin-left:200px">
+      <div class="topbar">
+        <div class="topbar-title">Library Management System</div>
+        <div class="topbar-user">
+          <span style="background:#ebf4ff;color:#2b6cb0;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600">${state.currentUser.role.toUpperCase()}</span>
+          <span>${state.currentUser.name}</span>
+          <button onclick="logout()" style="background:#fed7d7;color:#c53030;border:none;border-radius:4px;padding:4px 10px;font-size:11px;cursor:pointer;font-weight:600">Logout</button>
+        </div>
+      </div>
+      <div class="main-content">
+        ${renderPage()}
+      </div>
+    </div>
+  `;
+  bindPage();
+}
+
+function renderSidebar() {
+  const isAdmin = state.currentUser.role === 'admin';
+  const p = state.page;
+  const item = (label, page, data={}) => 
+    `<button class="sidebar-item ${p===page?'active':''}" onclick="nav('${page}',${JSON.stringify(data)})">${label}</button>`;
+  
+  return `<div class="sidebar">
+    <div class="sidebar-logo">📚 LibraryMS</div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Dashboard</div>
+      ${item('Home','home')}
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Transactions</div>
+      ${item('Search Books','search')}
+      ${item('Issue Book','issue')}
+      ${item('Return Book','return')}
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Reports</div>
+      ${item('Books Report','report-books')}
+      ${item('Members Report','report-members')}
+      ${item('Transaction Report','report-transactions')}
+    </div>
+    ${isAdmin ? `<div class="sidebar-section">
+      <div class="sidebar-label">Maintenance</div>
+      ${item('Add Book','add-book')}
+      ${item('Update Book','update-book')}
+      ${item('Add Membership','add-member')}
+      ${item('Update Membership','update-member')}
+      ${item('User Management','user-mgmt')}
+    </div>` : ''}
+  </div>`;
+}
+
+function renderPage() {
+  const pg = state.page;
+  if(pg==='home') return renderHome();
+  if(pg==='search') return renderSearch();
+  if(pg==='issue') return renderIssue();
+  if(pg==='return') return renderReturn();
+  if(pg==='pay-fine') return renderPayFine();
+  if(pg==='add-book') return renderAddBook();
+  if(pg==='update-book') return renderUpdateBook();
+  if(pg==='add-member') return renderAddMember();
+  if(pg==='update-member') return renderUpdateMember();
+  if(pg==='user-mgmt') return renderUserMgmt();
+  if(pg==='report-books') return renderReportBooks();
+  if(pg==='report-members') return renderReportMembers();
+  if(pg==='report-transactions') return renderReportTransactions();
+  return '<p>Page not found</p>';
+}
+
+function renderLogin() {
+  return `<div class="login-container">
+    <div class="login-box">
+      <div class="login-title">📚 LibraryMS</div>
+      <div class="login-sub">Library Management System</div>
+      <div class="form-group"><label>Username</label><input id="l-user" type="text" placeholder="Enter username"/></div>
+      <div class="form-group"><label>Password</label><input id="l-pass" type="password" placeholder="Enter password"/></div>
+      <div id="l-err"></div>
+      <button class="btn-primary" id="l-btn" style="width:100%;margin-top:8px;padding:10px">Login</button>
+      <div style="margin-top:16px;padding:12px;background:#ebf4ff;border-radius:8px;font-size:12px;color:#2c5282">
+        <strong>Demo credentials:</strong><br>Admin: admin / admin123<br>User: user / user123
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindLogin() {
+  document.getElementById('l-btn').onclick = () => {
+    const u = document.getElementById('l-user').value.trim();
+    const p = document.getElementById('l-pass').value.trim();
+    const found = state.users.find(x=>x.username===u && x.password===p && x.active);
+    if(found){
+      state.loggedIn=true; state.currentUser=found; state.page='home'; render();
+    } else {
+      document.getElementById('l-err').innerHTML='<div class="error-msg">Invalid username or password.</div>';
+    }
+  };
+  document.getElementById('l-pass').onkeydown = e => { if(e.key==='Enter') document.getElementById('l-btn').click(); };
+}
+
+function renderHome() {
+  const avail = state.books.filter(b=>b.available).length;
+  const issued = state.books.filter(b=>!b.available).length;
+  const overdue = getOverdueBooks().length;
+  const members = state.members.filter(m=>m.active).length;
+  return `<div>
+    <div class="page-header"><h1>Dashboard</h1><p>Welcome back, ${state.currentUser.name}</p></div>
+    <div class="stat-grid">
+      <div class="stat-card blue"><div class="stat-val">${state.books.length}</div><div class="stat-label">Total Books/Movies</div></div>
+      <div class="stat-card green"><div class="stat-val">${avail}</div><div class="stat-label">Available</div></div>
+      <div class="stat-card red"><div class="stat-val">${issued}</div><div class="stat-label">Currently Issued</div></div>
+      <div class="stat-card purple"><div class="stat-val">${overdue}</div><div class="stat-label">Overdue Returns</div></div>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card green"><div class="stat-val">${members}</div><div class="stat-label">Active Members</div></div>
+      <div class="stat-card blue"><div class="stat-val">${state.transactions.filter(t=>t.status==='issued').length}</div><div class="stat-label">Active Issues</div></div>
+      <div class="stat-card purple"><div class="stat-val">₹${state.transactions.filter(t=>t.fine>0&&!t.finePaid).reduce((s,t)=>s+t.fine,0)}</div><div class="stat-label">Pending Fines</div></div>
+    </div>
+    <div class="card"><h3 style="font-size:15px;font-weight:700;color:#1a365d;margin-bottom:12px">Overdue Books</h3>
+    ${overdue===0?'<p class="text-muted">No overdue books.</p>':
+    `<table><tr><th>Book</th><th>Member</th><th>Due Date</th><th>Days Overdue</th><th>Est. Fine</th></tr>
+    ${getOverdueBooks().map(t=>`<tr>
+      <td>${t.bookTitle}</td><td>${t.memberName}</td>
+      <td style="color:#c53030">${t.returnDate}</td>
+      <td style="color:#c53030;font-weight:600">${diffDays(today(),new Date(t.returnDate))} days</td>
+      <td style="color:#c53030;font-weight:600">₹${calcFine(t.returnDate)}</td>
+    </tr>`).join('')}</table>`}
+    </div>
+  </div>`;
+}
+
+function renderSearch() {
+  const q = state.data.q||''; const qt = state.data.qt||''; const sel = state.data.sel||null;
+  const results = q||qt ? state.books.filter(b=>{
+    if(q && !b.title.toLowerCase().includes(q.toLowerCase()) && !b.author.toLowerCase().includes(q.toLowerCase())) return false;
+    if(qt && b.type!==qt) return false;
+    return b.available;
+  }) : [];
+  const searched = (q||qt) ? true : false;
+  return `<div>
+    <div class="page-header"><h1>Search Available Books</h1><p>Search by title, author, or type</p></div>
+    <div class="card">
+      <p style="font-size:12px;color:#718096;margin-bottom:10px">Fill at least one field before searching.</p>
+      <div class="grid-2">
+        <div class="form-group"><label>Title / Author</label><input id="sq" value="${q}" placeholder="Search title or author..."/></div>
+        <div class="form-group"><label>Type</label>
+          <select id="sqt"><option value="">-- All Types --</option><option value="book" ${qt==='book'?'selected':''}>Book</option><option value="movie" ${qt==='movie'?'selected':''}>Movie</option></select>
+        </div>
+      </div>
+      <div id="s-err"></div>
+      <button class="btn-primary" id="s-btn">Search</button>
+    </div>
+    ${searched ? `<div class="card">
+      <h3 style="font-size:14px;font-weight:700;color:#1a365d;margin-bottom:10px">Search Results (${results.length})</h3>
+      ${results.length===0?'<p class="text-muted">No available books found.</p>':
+      `<table><tr><th>Title</th><th>Author</th><th>Type</th><th>Serial No</th><th>Select</th></tr>
+      ${results.map(b=>`<tr>
+        <td>${b.title}</td><td>${b.author}</td>
+        <td><span class="badge ${b.type==='book'?'badge-book':'badge-movie'}">${b.type}</span></td>
+        <td>${b.serial}</td>
+        <td><input type="radio" name="book-sel" value="${b.id}" ${sel===b.id?'checked':''} onchange="state.data.sel='${b.id}';render()"/></td>
+      </tr>`).join('')}</table>
+      ${sel ? `<div style="margin-top:12px"><button class="btn-success" onclick="nav('issue',{bookId:'${sel}'})">Issue Selected Book →</button></div>` : ''}`}
+    </div>` : ''}
+  </div>`;
+}
+
+function renderIssue() {
+  const bookId = state.data.bookId || '';
+  const book = state.books.find(b=>b.id===bookId) || null;
+  const err = state.data.err||''; const suc = state.data.suc||'';
+  const todayStr = fmt(today());
+  const defReturn = fmt(addDays(today(),MAX_ISSUE_DAYS));
+  const issueDate = state.data.issueDate || todayStr;
+  const returnDate = state.data.returnDate || defReturn;
+  return `<div>
+    <div class="page-header"><h1>Issue Book</h1><p>Issue a book to a library member</p></div>
+    <div class="card" style="max-width:600px">
+      <div class="form-group"><label>Book Name *</label>
+        <select id="ib-book" onchange="handleBookSelect('ib')">
+          <option value="">-- Select Book --</option>
+          ${state.books.filter(b=>b.available).map(b=>`<option value="${b.id}" ${bookId===b.id?'selected':''}>${b.title} (${b.type})</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Author Name</label><input id="ib-author" value="${book?book.author:''}" disabled/></div>
+      <div class="form-group"><label>Member *</label>
+        <select id="ib-member">
+          <option value="">-- Select Member --</option>
+          ${state.members.filter(m=>m.active).map(m=>`<option value="${m.id}" ${state.data.memberId===m.id?'selected':''}>${m.name} (${m.id})</option>`).join('')}
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Issue Date * (not before today)</label>
+          <input id="ib-issue" type="date" value="${issueDate}" min="${todayStr}"/>
+        </div>
+        <div class="form-group"><label>Return Date (max 15 days from issue)</label>
+          <input id="ib-return" type="date" value="${returnDate}"/>
+        </div>
+      </div>
+      <div class="form-group"><label>Remarks (optional)</label><input id="ib-remarks" value="${state.data.remarks||''}" placeholder="Any remarks..."/></div>
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-success" id="ib-submit">Confirm Issue</button>
+        <button class="btn-secondary" onclick="nav('search')">Back to Search</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleBookSelect(prefix) {
+  const sel = document.getElementById(prefix+'-book').value;
+  const book = state.books.find(b=>b.id===sel);
+  const authorEl = document.getElementById(prefix+'-author');
+  if(authorEl && book) authorEl.value = book.author;
+}
+
+function renderReturn() {
+  const err = state.data.err||''; const suc = state.data.suc||'';
+  const selTxn = state.data.txnId ? state.transactions.find(t=>t.id===state.data.txnId) : null;
+  const issued = getIssuedBooks();
+  return `<div>
+    <div class="page-header"><h1>Return Book</h1></div>
+    <div class="card" style="max-width:640px">
+      <div class="form-group"><label>Select Issued Book Record *</label>
+        <select id="rb-txn" onchange="handleTxnSelect()">
+          <option value="">-- Select Book to Return --</option>
+          ${issued.map(t=>`<option value="${t.id}" ${selTxn&&selTxn.id===t.id?'selected':''}>${t.bookTitle} — ${t.memberName} (Issued: ${t.issueDate})</option>`).join('')}
+        </select>
+      </div>
+      ${selTxn ? `
+      <div class="form-group"><label>Book Name</label><input value="${selTxn.bookTitle}" disabled/></div>
+      <div class="form-group"><label>Author Name</label><input value="${selTxn.author}" disabled/></div>
+      <div class="form-group"><label>Serial No *</label><input id="rb-serial" placeholder="Enter serial number" value="${state.data.serialInput||''}"/></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Issue Date</label><input value="${selTxn.issueDate}" disabled/></div>
+        <div class="form-group"><label>Return Date (editable)</label>
+          <input id="rb-return" type="date" value="${state.data.returnDateInput||selTxn.returnDate}"/>
+        </div>
+      </div>
+      ` : ''}
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      ${selTxn?`<button class="btn-primary" id="rb-submit" style="margin-top:8px">Confirm Return →</button>`:''}
+    </div>
+  </div>`;
+}
+
+function handleTxnSelect() {
+  const val = document.getElementById('rb-txn').value;
+  state.data.txnId = val;
+  state.data.serialInput = '';
+  state.data.returnDateInput = '';
+  render();
+}
+
+function renderPayFine() {
+  const txn = state.data.txn;
+  if(!txn) return '<p>No transaction selected.</p>';
+  const actualReturn = state.data.actualReturnDate || fmt(today());
+  const fine = calcFine(txn.returnDate);
+  const overdueDays = diffDays(today(), new Date(txn.returnDate));
+  const err = state.data.err||''; const suc = state.data.suc||'';
+  return `<div>
+    <div class="page-header"><h1>Pay Fine</h1><p>Complete book return transaction</p></div>
+    <div class="card" style="max-width:600px">
+      <div class="form-group"><label>Book Name</label><input value="${txn.bookTitle}" disabled/></div>
+      <div class="form-group"><label>Member Name</label><input value="${txn.memberName}" disabled/></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Issue Date</label><input value="${txn.issueDate}" disabled/></div>
+        <div class="form-group"><label>Actual Return Date</label><input value="${actualReturn}" disabled/></div>
+      </div>
+      ${fine > 0 ? `<div class="fine-highlight">
+        <div style="font-weight:700;color:#c53030;margin-bottom:4px">⚠ Fine Applicable</div>
+        <div style="font-size:13px;color:#744210">Overdue by ${overdueDays} day(s) × ₹${FINE_PER_DAY}/day = <strong>₹${fine}</strong></div>
+      </div>` : `<div style="background:#f0fff4;border:1px solid #c6f6d5;border-radius:6px;padding:10px;margin-bottom:12px;color:#276749;font-size:13px">✓ No fine applicable — returned on time.</div>`}
+      <div class="form-group"><label>Calculated Fine</label><input value="₹${fine}" disabled/></div>
+      ${fine > 0 ? `<div class="form-group"><label>
+        <input type="checkbox" id="pf-paid" ${state.data.finePaid?'checked':''} onchange="state.data.finePaid=this.checked"/> Fine Paid (₹${fine}) *
+      </label></div>` : ''}
+      <div class="form-group"><label>Remarks (optional)</label><input id="pf-remarks" value="${state.data.remarks||''}" placeholder="Any remarks..."/></div>
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      <button class="btn-success" id="pf-submit" style="margin-top:8px">Complete Return</button>
+    </div>
+  </div>`;
+}
+
+function renderAddBook() {
+  const d = state.data; const err=d.err||''; const suc=d.suc||'';
+  return `<div>
+    <div class="page-header"><h1>Add Book / Movie</h1></div>
+    <div class="card" style="max-width:560px">
+      <div class="form-group"><label>Type *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="ab-type" value="book" ${(d.type||'book')==='book'?'checked':''} onchange="state.data.type='book'"/> Book</label>
+          <label><input type="radio" name="ab-type" value="movie" ${d.type==='movie'?'checked':''} onchange="state.data.type='movie'"/> Movie</label>
+        </div>
+      </div>
+      <div class="form-group"><label>Title *</label><input id="ab-title" value="${d.title||''}" placeholder="Enter title"/></div>
+      <div class="form-group"><label>Author / Director *</label><input id="ab-author" value="${d.author||''}" placeholder="Enter author or director"/></div>
+      <div class="form-group"><label>Serial Number *</label><input id="ab-serial" value="${d.serial||''}" placeholder="e.g. SN023"/></div>
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      <button class="btn-success" id="ab-submit" style="margin-top:8px">Add Item</button>
+    </div>
+  </div>`;
+}
+
+function renderUpdateBook() {
+  const d = state.data; const err=d.err||''; const suc=d.suc||'';
+  const book = d.bookId ? state.books.find(b=>b.id===d.bookId) : null;
+  return `<div>
+    <div class="page-header"><h1>Update Book / Movie</h1></div>
+    <div class="card" style="max-width:560px">
+      <div class="form-group"><label>Type *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="ub-type" value="book" ${(d.type||(book?book.type:'book'))==='book'?'checked':''} onchange="state.data.type='book'"/> Book</label>
+          <label><input type="radio" name="ub-type" value="movie" ${(d.type||(book?book.type:''))  ==='movie'?'checked':''} onchange="state.data.type='movie'"/> Movie</label>
+        </div>
+      </div>
+      <div class="form-group"><label>Select Book/Movie *</label>
+        <select id="ub-book" onchange="handleUpdateBookSelect()">
+          <option value="">-- Select to Update --</option>
+          ${state.books.map(b=>`<option value="${b.id}" ${d.bookId===b.id?'selected':''}>${b.title}</option>`).join('')}
+        </select>
+      </div>
+      ${book ? `
+      <div class="form-group"><label>Title *</label><input id="ub-title" value="${d.title!==undefined?d.title:book.title}"/></div>
+      <div class="form-group"><label>Author / Director *</label><input id="ub-author" value="${d.author!==undefined?d.author:book.author}"/></div>
+      <div class="form-group"><label>Serial Number *</label><input id="ub-serial" value="${d.serial!==undefined?d.serial:book.serial}"/></div>
+      <div class="form-group"><label>Availability</label>
+        <div class="radio-group">
+          <label><input type="radio" name="ub-avail" value="true" ${(d.available!==undefined?d.available:book.available)?'checked':''} onchange="state.data.available=true"/> Available</label>
+          <label><input type="radio" name="ub-avail" value="false" ${(d.available!==undefined?d.available:book.available)?'':'checked'} onchange="state.data.available=false"/> Not Available</label>
+        </div>
+      </div>
+      ` : ''}
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      ${book?`<button class="btn-primary" id="ub-submit" style="margin-top:8px">Update Item</button>`:''}
+    </div>
+  </div>`;
+}
+
+function handleUpdateBookSelect() {
+  const id = document.getElementById('ub-book').value;
+  const book = state.books.find(b=>b.id===id);
+  state.data = {bookId:id, type:book?book.type:'book', title:undefined, author:undefined, serial:undefined, available:undefined};
+  render();
+}
+
+function renderAddMember() {
+  const d = state.data; const err=d.err||''; const suc=d.suc||'';
+  const mem = d.membership||'6months';
+  return `<div>
+    <div class="page-header"><h1>Add Membership</h1></div>
+    <div class="card" style="max-width:560px">
+      <div class="form-group"><label>Member Name *</label><input id="am-name" value="${d.name||''}" placeholder="Full name"/></div>
+      <div class="form-group"><label>Email *</label><input id="am-email" type="email" value="${d.email||''}" placeholder="email@example.com"/></div>
+      <div class="form-group"><label>Phone *</label><input id="am-phone" value="${d.phone||''}" placeholder="10-digit phone number"/></div>
+      <div class="form-group"><label>Membership Duration *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="am-mem" value="6months" ${mem==='6months'?'checked':''} onchange="state.data.membership='6months'"/> 6 Months</label>
+          <label><input type="radio" name="am-mem" value="1year" ${mem==='1year'?'checked':''} onchange="state.data.membership='1year'"/> 1 Year</label>
+          <label><input type="radio" name="am-mem" value="2years" ${mem==='2years'?'checked':''} onchange="state.data.membership='2years'"/> 2 Years</label>
+        </div>
+      </div>
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      <button class="btn-success" id="am-submit" style="margin-top:8px">Add Member</button>
+    </div>
+  </div>`;
+}
+
+function renderUpdateMember() {
+  const d = state.data; const err=d.err||''; const suc=d.suc||'';
+  const mem = state.members.find(m=>m.id===d.memberId);
+  const ext = d.extension||'6months';
+  return `<div>
+    <div class="page-header"><h1>Update Membership</h1></div>
+    <div class="card" style="max-width:580px">
+      <div class="form-group"><label>Membership Number *</label>
+        <select id="um-id" onchange="handleMemberSelect()">
+          <option value="">-- Select Member --</option>
+          ${state.members.map(m=>`<option value="${m.id}" ${d.memberId===m.id?'selected':''}>${m.id} — ${m.name}</option>`).join('')}
+        </select>
+      </div>
+      ${mem ? `
+      <div class="grid-2">
+        <div class="form-group"><label>Name</label><input value="${mem.name}" disabled/></div>
+        <div class="form-group"><label>Email</label><input value="${mem.email}" disabled/></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>Phone</label><input value="${mem.phone}" disabled/></div>
+        <div class="form-group"><label>Current Expiry</label><input value="${mem.expiry}" disabled/></div>
+      </div>
+      <div class="form-group"><label>Status</label><input value="${mem.active?'Active':'Cancelled'}" disabled/></div>
+      <div class="form-group"><label>Extend Membership By</label>
+        <div class="radio-group">
+          <label><input type="radio" name="um-ext" value="6months" ${ext==='6months'?'checked':''} onchange="state.data.extension='6months'"/> 6 Months</label>
+          <label><input type="radio" name="um-ext" value="1year" ${ext==='1year'?'checked':''} onchange="state.data.extension='1year'"/> 1 Year</label>
+          <label><input type="radio" name="um-ext" value="2years" ${ext==='2years'?'checked':''} onchange="state.data.extension='2years'"/> 2 Years</label>
+        </div>
+      </div>
+      ` : ''}
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      ${mem ? `<div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-primary" id="um-extend">Extend Membership</button>
+        <button class="btn-danger" id="um-cancel">Cancel Membership</button>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function handleMemberSelect() {
+  state.data.memberId = document.getElementById('um-id').value;
+  state.data.extension = '6months';
+  state.data.err=''; state.data.suc='';
+  render();
+}
+
+function renderUserMgmt() {
+  const d = state.data; const err=d.err||''; const suc=d.suc||'';
+  const mode = d.mode||'new';
+  const existUser = mode==='existing' && d.userId ? state.users.find(u=>u.id===d.userId) : null;
+  return `<div>
+    <div class="page-header"><h1>User Management</h1></div>
+    <div class="card" style="max-width:580px">
+      <div class="form-group"><label>Action *</label>
+        <div class="radio-group">
+          <label><input type="radio" name="um-mode" value="new" ${mode==='new'?'checked':''} onchange="state.data={mode:'new'};render()"/> New User</label>
+          <label><input type="radio" name="um-mode" value="existing" ${mode==='existing'?'checked':''} onchange="state.data={mode:'existing'};render()"/> Existing User</label>
+        </div>
+      </div>
+      ${mode==='new' ? `
+      <div class="form-group"><label>Name *</label><input id="nu-name" value="${d.name||''}" placeholder="Full name"/></div>
+      <div class="form-group"><label>Username *</label><input id="nu-user" value="${d.uname||''}" placeholder="Username"/></div>
+      <div class="form-group"><label>Password *</label><input id="nu-pass" type="password" placeholder="Password"/></div>
+      <div class="form-group"><label>Role *</label>
+        <select id="nu-role"><option value="user">User</option><option value="admin">Admin</option></select>
+      </div>
+      ` : `
+      <div class="form-group"><label>Select User</label>
+        <select id="eu-sel" onchange="state.data.userId=this.value;render()">
+          <option value="">-- Select User --</option>
+          ${state.users.map(u=>`<option value="${u.id}" ${d.userId===u.id?'selected':''}>${u.name} (${u.username}) — ${u.role}</option>`).join('')}
+        </select>
+      </div>
+      ${existUser ? `
+      <div class="form-group"><label>Name</label><input value="${existUser.name}" disabled/></div>
+      <div class="form-group"><label>Username</label><input value="${existUser.username}" disabled/></div>
+      <div class="form-group"><label>Role</label><input value="${existUser.role}" disabled/></div>
+      <div class="form-group"><label>Status</label><input value="${existUser.active?'Active':'Inactive'}" disabled/></div>
+      ` : ''}
+      `}
+      ${err?`<div class="error-msg">${err}</div>`:''}
+      ${suc?`<div class="success-msg">${suc}</div>`:''}
+      ${mode==='new'?`<button class="btn-success" id="nu-submit" style="margin-top:8px">Create User</button>`:''}
+      ${mode==='existing'&&existUser?`<div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-primary" id="eu-toggle">${existUser.active?'Deactivate':'Activate'} User</button>
+      </div>`:''}
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:700;color:#1a365d;margin-bottom:10px">All Users</h3>
+      <table><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th></tr>
+      ${state.users.map(u=>`<tr>
+        <td>${u.name}</td><td>${u.username}</td>
+        <td><span class="badge ${u.role==='admin'?'badge-issued':'badge-available'}">${u.role}</span></td>
+        <td><span class="badge ${u.active?'badge-available':'badge-issued'}">${u.active?'Active':'Inactive'}</span></td>
+      </tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderReportBooks() {
+  return `<div>
+    <div class="page-header"><h1>Books Report</h1></div>
+    <div class="card">
+      <table><tr><th>ID</th><th>Title</th><th>Author</th><th>Type</th><th>Serial</th><th>Status</th></tr>
+      ${state.books.map(b=>`<tr>
+        <td>${b.id}</td><td>${b.title}</td><td>${b.author}</td>
+        <td><span class="badge ${b.type==='book'?'badge-book':'badge-movie'}">${b.type}</span></td>
+        <td>${b.serial}</td>
+        <td><span class="badge ${b.available?'badge-available':'badge-issued'}">${b.available?'Available':'Issued'}</span></td>
+      </tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderReportMembers() {
+  return `<div>
+    <div class="page-header"><h1>Members Report</h1></div>
+    <div class="card">
+      <table><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Membership</th><th>Expiry</th><th>Status</th></tr>
+      ${state.members.map(m=>`<tr>
+        <td>${m.id}</td><td>${m.name}</td><td>${m.email}</td><td>${m.phone}</td>
+        <td>${m.membership}</td><td>${m.expiry}</td>
+        <td><span class="badge ${m.active?'badge-available':'badge-issued'}">${m.active?'Active':'Inactive'}</span></td>
+      </tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderReportTransactions() {
+  return `<div>
+    <div class="page-header"><h1>Transaction Report</h1></div>
+    <div class="card">
+      <table><tr><th>ID</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Return Date</th><th>Status</th><th>Fine</th></tr>
+      ${state.transactions.map(t=>`<tr>
+        <td>${t.id}</td><td style="max-width:140px">${t.bookTitle}</td><td>${t.memberName}</td>
+        <td>${t.issueDate}</td><td>${t.actualReturn||t.returnDate}</td>
+        <td><span class="badge ${t.status==='issued'?'badge-issued':'badge-available'}">${t.status}</span></td>
+        <td>${t.fine>0?`<span style="color:#c53030;font-weight:600">₹${t.fine}${t.finePaid?' (paid)':' (pending)'}</span>`:'—'}</td>
+      </tr>`).join('')}
+      </table>
+    </div>
+  </div>`;
+}
+
+function bindPage() {
+  const pg = state.page;
+  if(pg==='search') {
+    document.getElementById('s-btn').onclick = () => {
+      const q = document.getElementById('sq').value.trim();
+      const qt = document.getElementById('sqt').value;
+      if(!q && !qt) {
+        document.getElementById('s-err').innerHTML='<div class="error-msg">Please enter a title/author or select a type before searching.</div>';
+        return;
+      }
+      document.getElementById('s-err').innerHTML='';
+      state.data = {q,qt,sel:null};
+      render();
+    };
+  }
+  if(pg==='issue') {
+    document.getElementById('ib-submit').onclick = () => {
+      const bookId = document.getElementById('ib-book').value;
+      const memberId = document.getElementById('ib-member').value;
+      const issueDate = document.getElementById('ib-issue').value;
+      const returnDate = document.getElementById('ib-return').value;
+      const remarks = document.getElementById('ib-remarks').value;
+      if(!bookId || !memberId || !issueDate) {
+        state.data.err='Please fill all required fields (book, member, issue date).'; state.data.suc=''; render(); return;
+      }
+      if(new Date(issueDate) < today()) {
+        state.data.err='Issue date cannot be earlier than today.'; state.data.suc=''; render(); return;
+      }
+      const maxReturn = fmt(addDays(new Date(issueDate),MAX_ISSUE_DAYS));
+      if(returnDate > maxReturn) {
+        state.data.err=`Return date cannot be more than 15 days from issue date (max: ${maxReturn}).`; state.data.suc=''; render(); return;
+      }
+      const book = state.books.find(b=>b.id===bookId);
+      const member = state.members.find(m=>m.id===memberId);
+      const txn = {
+        id:'T'+String(state.transactions.length+1).padStart(3,'0'),
+        bookId, bookTitle:book.title, author:book.author, serial:book.serial,
+        memberId, memberName:member.name,
+        issueDate, returnDate, actualReturn:null,
+        status:'issued', remarks, fine:0, finePaid:false
+      };
+      state.transactions.push(txn);
+      book.available = false;
+      state.data = {suc:`Book "${book.title}" issued to ${member.name} successfully!`, bookId, memberId, issueDate, returnDate, remarks};
+      render();
+    };
+  }
+  if(pg==='return') {
+    const submitBtn = document.getElementById('rb-submit');
+    if(submitBtn) submitBtn.onclick = () => {
+      const txnId = state.data.txnId;
+      const serial = document.getElementById('rb-serial').value.trim();
+      const returnDate = document.getElementById('rb-return').value;
+      const txn = state.transactions.find(t=>t.id===txnId);
+      if(!txnId || !txn) { state.data.err='Please select a book to return.'; render(); return; }
+      if(!serial) { state.data.err='Serial number is required.'; render(); return; }
+      if(serial !== txn.serial) { state.data.err='Serial number does not match the book record.'; render(); return; }
+      if(!returnDate) { state.data.err='Return date is required.'; render(); return; }
+      state.data.txnId = txnId;
+      state.data.serialInput = serial;
+      state.data.returnDateInput = returnDate;
+      nav('pay-fine', {txn, actualReturnDate: returnDate});
+    };
+  }
+  if(pg==='pay-fine') {
+    document.getElementById('pf-submit').onclick = () => {
+      const txn = state.data.txn;
+      const fine = calcFine(txn.returnDate);
+      const finePaid = fine > 0 ? (document.getElementById('pf-paid')&&document.getElementById('pf-paid').checked) : true;
+      const remarks = document.getElementById('pf-remarks').value;
+      if(fine > 0 && !finePaid) {
+        state.data.err='Fine must be paid before completing the return. Please check the "Fine Paid" checkbox.';
+        state.data.remarks=remarks; render(); return;
+      }
+      const t = state.transactions.find(x=>x.id===txn.id);
+      t.status='returned'; t.actualReturn=state.data.actualReturnDate||fmt(today());
+      t.fine=fine; t.finePaid=finePaid||fine===0; t.remarks=remarks;
+      const book = state.books.find(b=>b.id===t.bookId);
+      if(book) book.available=true;
+      state.data.suc=`Book "${txn.bookTitle}" returned successfully!`;
+      state.data.err='';
+      render();
+    };
+  }
+  if(pg==='add-book') {
+    document.getElementById('ab-submit').onclick = () => {
+      const type = document.querySelector('input[name="ab-type"]:checked')?.value||'book';
+      const title = document.getElementById('ab-title').value.trim();
+      const author = document.getElementById('ab-author').value.trim();
+      const serial = document.getElementById('ab-serial').value.trim();
+      if(!title||!author||!serial) {
+        state.data={type,title,author,serial,err:'All fields are required.',suc:''}; render(); return;
+      }
+      const newId = 'B'+String(state.books.length+1).padStart(3,'0');
+      state.books.push({id:newId,title,author,type,serial,available:true});
+      state.data={type:'book',title:'',author:'',serial:'',suc:`"${title}" added successfully!`,err:''};
+      render();
+    };
+  }
+  if(pg==='update-book') {
+    const submitBtn = document.getElementById('ub-submit');
+    if(submitBtn) submitBtn.onclick = () => {
+      const bookId = state.data.bookId;
+      const type = document.querySelector('input[name="ub-type"]:checked')?.value||'book';
+      const title = document.getElementById('ub-title').value.trim();
+      const author = document.getElementById('ub-author').value.trim();
+      const serial = document.getElementById('ub-serial').value.trim();
+      const available = document.querySelector('input[name="ub-avail"]:checked')?.value==='true';
+      if(!title||!author||!serial) {
+        state.data.err='All fields are required.'; state.data.suc=''; render(); return;
+      }
+      const book = state.books.find(b=>b.id===bookId);
+      book.title=title; book.author=author; book.type=type; book.serial=serial; book.available=available;
+      state.data.suc='Book updated successfully!'; state.data.err='';
+      render();
+    };
+  }
+  if(pg==='add-member') {
+    document.getElementById('am-submit').onclick = () => {
+      const name=document.getElementById('am-name').value.trim();
+      const email=document.getElementById('am-email').value.trim();
+      const phone=document.getElementById('am-phone').value.trim();
+      const membership=document.querySelector('input[name="am-mem"]:checked')?.value||'6months';
+      if(!name||!email||!phone) {
+        state.data={name,email,phone,membership,err:'All fields are required.',suc:''}; render(); return;
+      }
+      const months = membership==='6months'?6:membership==='1year'?12:24;
+      const expiry = fmt(addDays(today(),months*30));
+      const newId = 'M'+String(state.members.length+1).padStart(3,'0');
+      state.members.push({id:newId,name,email,phone,membership,expiry,active:true});
+      state.data={membership:'6months',suc:`Member "${name}" added with ID ${newId}!`,err:''};
+      render();
+    };
+  }
+  if(pg==='update-member') {
+    const extBtn = document.getElementById('um-extend');
+    const canBtn = document.getElementById('um-cancel');
+    if(extBtn) extBtn.onclick = () => {
+      const mem = state.members.find(m=>m.id===state.data.memberId);
+      const ext = state.data.extension||'6months';
+      const months = ext==='6months'?6:ext==='1year'?12:24;
+      const base = new Date(mem.expiry) > today() ? new Date(mem.expiry) : today();
+      mem.expiry = fmt(addDays(base,months*30));
+      mem.membership = ext; mem.active = true;
+      state.data.suc=`Membership extended to ${mem.expiry}`; state.data.err=''; render();
+    };
+    if(canBtn) canBtn.onclick = () => {
+      if(!confirm('Are you sure you want to cancel this membership?')) return;
+      const mem = state.members.find(m=>m.id===state.data.memberId);
+      mem.active=false;
+      state.data.suc='Membership cancelled.'; state.data.err=''; render();
+    };
+  }
+  if(pg==='user-mgmt') {
+    const nuBtn = document.getElementById('nu-submit');
+    const euBtn = document.getElementById('eu-toggle');
+    if(nuBtn) nuBtn.onclick = () => {
+      const name=document.getElementById('nu-name').value.trim();
+      const uname=document.getElementById('nu-user').value.trim();
+      const pass=document.getElementById('nu-pass').value.trim();
+      const role=document.getElementById('nu-role').value;
+      if(!name||!uname||!pass) {
+        state.data={mode:'new',name,uname,err:'Name, username and password are required.',suc:''}; render(); return;
+      }
+      if(state.users.find(u=>u.username===uname)) {
+        state.data={mode:'new',name,uname,err:'Username already exists.',suc:''}; render(); return;
+      }
+      const newId='U'+String(state.users.length+1).padStart(3,'0');
+      state.users.push({id:newId,name,username:uname,password:pass,role,active:true});
+      state.data={mode:'new',suc:`User "${name}" created successfully!`,err:''};
+      render();
+    };
+    if(euBtn) euBtn.onclick = () => {
+      const u = state.users.find(x=>x.id===state.data.userId);
+      u.active=!u.active;
+      state.data.suc=`User ${u.active?'activated':'deactivated'} successfully.`; state.data.err='';
+      render();
+    };
+  }
+}
+
+render();
+</script>
+</body>
+</html>
